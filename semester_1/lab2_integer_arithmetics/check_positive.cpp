@@ -16,7 +16,7 @@ int main() {
     
     std::cout << "Enter the number: ";
     TryRead(number);
-    
+
     bool std_non_negative_check = (number >= 0);
     
     if (IsNotNegative(number) == std_non_negative_check) {

@@ -11,7 +11,7 @@ private:
         int32_t value_;
         Node* next_;
 
-        explicit Node(int value) : value_(value), next_(nullptr) {
+        explicit Node(int32_t value) : value_(value), next_(nullptr) {
         }
     };
 
@@ -25,6 +25,9 @@ private:
 
         explicit ForwardListIterator(Node* position) : position_(position) {
         }
+
+        ForwardListIterator(const ForwardListIterator&) = default;
+
 
         ForwardListIterator& operator++() {  // prefix
             if (position_ != nullptr) {
@@ -40,31 +43,96 @@ private:
         }
 
         bool operator==(const ForwardListIterator& other) const {
-            // your code goes here
+            return position_ == other.position_;
         }
 
         bool operator!=(const ForwardListIterator& other) const {
             return !(*this == other);
         }
 
+        ForwardListIterator& operator=(const ForwardListIterator& other) {
+            if (this != &other) {
+                position_ = other.position_;
+            }
+            return *this;
+        }
+
         reference operator*() const {
             return position_->value_;
         }
 
-        pointer operator->() {
+        pointer operator->() const {
             return &position_->value_;
         }
 
     private:
         Node* position_;
+        friend class ForwardListConstIterator;
+        friend class ForwardList;
+    };
+
+    class ForwardListConstIterator {
+    public:
+        using iterator_category = std::forward_iterator_tag;
+        using difference_type = std::ptrdiff_t;
+        using value_type = int32_t;
+        using pointer = const int32_t*;
+        using reference = const int32_t&;
+
+        explicit ForwardListConstIterator(const Node* position) : position_(position) {
+        }
+
+        ForwardListConstIterator(const ForwardListIterator& other) : position_(other.position_) {
+        }
+
+        ForwardListConstIterator(const ForwardListConstIterator&) = default;
+
+
+        ForwardListConstIterator& operator++() {  // prefix
+            if (position_ != nullptr) {
+                position_ = position_->next_;
+            }
+            return *this;
+        }
+
+        ForwardListConstIterator operator++(int) {  // postfix
+            ForwardListConstIterator retval = *this;
+            ++(*this);
+            return retval;
+        }
+
+        bool operator==(const ForwardListConstIterator& other) const {
+            return position_ == other.position_;
+        }
+
+        bool operator!=(const ForwardListConstIterator& other) const {
+            return !(*this == other);
+        }
+
+        ForwardListConstIterator& operator=(const ForwardListConstIterator& other) {
+            if (this != &other) {
+                position_ = other.position_;
+            }
+            return *this;
+        }
+
+        reference operator*() const {
+            return position_->value_;
+        }
+
+        pointer operator->() const {
+            return &position_->value_;
+        }
+
+    private:
+        const Node* position_;
+        friend class ForwardList;
     };
 
 public:
     // aliases
-    // TODO: think about ConstIterator
-    // (is it exactly ForwardListIterator?)
     using Iterator = ForwardListIterator;
-    using ConstIterator = ForwardListIterator;
+    using ConstIterator = ForwardListConstIterator;
 
     // iterator methods
 
@@ -81,8 +149,6 @@ public:
     ConstIterator cend() const;
 
     // 4) before_begin, cbefore_begin
-    // see https://cppreference.com/cpp/container/forward_list/before_begin
-    // for more details
     Iterator before_begin();
     ConstIterator before_begin() const;
     ConstIterator cbefore_begin() const;
@@ -135,10 +201,6 @@ public:
     // get size of the list
     size_t Size() const;
 
-    // see
-    // https://cppreference.com/cpp/container/forward_list/splice_after
-    // for more details
-    //
     // overload (1)
     void SpliceAfter(ConstIterator /*pos*/, ForwardList& /*other*/);
     // overload (3)
@@ -148,5 +210,5 @@ public:
                      ConstIterator /*last*/);
 
 private:
-    // your code goes here
+    Node before_head_{0};
 };

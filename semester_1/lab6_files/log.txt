@@ -1,0 +1,3 @@
+11.12.2026 11:12:22 | opening file "input.txt"
+11.12.2026 11:12:22 | error: could not open "input.txt"
+11.12.2026 11:12:22 | program has ended with code 1
